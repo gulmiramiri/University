@@ -1,0 +1,74 @@
+{% extends "complaints/base.html" %}
+{% block content %}
+<section class="stats" aria-label="Complaint statistics">
+  <div class="stat"><span>Total complaints</span><strong>{{ counts.total }}</strong></div>
+  <div class="stat"><span class="pending">Pending</span><strong>{{ counts.pending }}</strong></div>
+  <div class="stat"><span class="in-progress">In Progress</span><strong>{{ counts.in_progress }}</strong></div>
+  <div class="stat"><span class="resolved">Resolved</span><strong>{{ counts.resolved }}</strong></div>
+</section>
+
+<div class="workspace">
+  <section class="panel">
+    <h1>{% if editing %}Edit complaint #{{ editing.pk }}{% else %}Register complaint{% endif %}</h1>
+    <form method="post" class="complaint-form"
+          action="{% if editing %}{% url 'edit' editing.pk %}{% else %}{% url 'dashboard' %}{% endif %}">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <div class="actions">
+        <button type="submit">{% if editing %}Update{% else %}Add{% endif %}</button>
+        <a class="button secondary" href="{% url 'dashboard' %}">Clear</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel records" aria-labelledby="complaints-heading">
+    <h2 id="complaints-heading">Complaints</h2>
+    <form method="get" action="{% url 'dashboard' %}" class="search">
+      <label for="search">Search complaints</label>
+      <div class="actions">
+        <input id="search" name="q" type="search" value="{{ search }}"
+               placeholder="Name, phone, subject, or status">
+        <button type="submit">Search</button>
+        {% if search %}<a class="button secondary" href="{% url 'dashboard' %}">Reset</a>{% endif %}
+      </div>
+    </form>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Complaints table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">ID</th><th scope="col">Subject</th><th scope="col">Contact</th>
+            <th scope="col">Assigned to</th><th scope="col">Status</th>
+            <th scope="col">Created</th><th scope="col">Updated</th><th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for complaint in complaints %}
+            <tr>
+              <td>{{ complaint.pk }}</td>
+              <td><a href="{% url 'edit' complaint.pk %}">{{ complaint.subject }}</a></td>
+              <td>{{ complaint.name }}<span class="subtext">{{ complaint.phone }}</span></td>
+              <td>{{ complaint.assigned_to|default:"Unassigned" }}</td>
+              <td><span class="status {{ complaint.status|slugify }}">{{ complaint.status }}</span></td>
+              <td>{{ complaint.created_at|date:"M j, Y H:i" }}</td>
+              <td>{{ complaint.updated_at|date:"M j, Y H:i" }}</td>
+              <td class="row-actions">
+                <a href="{% url 'edit' complaint.pk %}">Edit</a>
+                <a class="danger-link" href="{% url 'delete' complaint.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty" colspan="8">{% if search %}No complaints match your search.{% else %}No complaints have been registered.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
