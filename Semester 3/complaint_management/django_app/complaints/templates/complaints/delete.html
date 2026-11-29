@@ -1,0 +1,13 @@
+{% extends "complaints/base.html" %}
+{% block title %}Delete complaint | Complaint Management System{% endblock %}
+{% block content %}
+<section class="panel confirmation">
+  <h1>Delete complaint #{{ complaint.pk }}?</h1>
+  <p><strong>{{ complaint.subject }}</strong> submitted by {{ complaint.name }}</p>
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button type="submit" class="danger">Delete complaint</button>
+    <a class="button secondary" href="{% url 'dashboard' %}">Cancel</a>
+  </form>
+</section>
+{% endblock %}
